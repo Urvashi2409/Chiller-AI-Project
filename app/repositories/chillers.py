@@ -1,7 +1,7 @@
 from sqlalchemy import select
 
-from app.models.chiller import Chiller
-from app.models.site import Site
+from app.models.regular.chiller import Chiller
+from app.models.regular.site import Site
 
 
 async def site_by_id(db, site_id):

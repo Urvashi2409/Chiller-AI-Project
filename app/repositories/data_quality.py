@@ -1,8 +1,9 @@
 from sqlalchemy import select, true
 
-from app.models.chiller import Chiller
-from app.models.chiller_reading import ChillerReading
-from app.models.data_quality_event import DataQualityEvent
+from app.core import constants
+from app.models.regular.chiller import Chiller
+from app.models.hypertables.chiller_reading import ChillerReading
+from app.models.hypertables.data_quality_event import DataQualityEvent
 
 
 async def transmission_state(db):
@@ -14,8 +15,8 @@ async def transmission_state(db):
     latest_issue = (
         select(DataQualityEvent.issue_id, DataQualityEvent.status, DataQualityEvent.reading_timestamp)
         .where(DataQualityEvent.chiller_id == Chiller.chiller_id,
-               DataQualityEvent.source == "transmission_monitor",
-               DataQualityEvent.issue_type == "MISSING_DATA")
+               DataQualityEvent.source == constants.TRANSMISSION_SOURCE,
+               DataQualityEvent.issue_type == constants.MISSING_DATA)
         .order_by(DataQualityEvent.timestamp.desc()).limit(1).lateral()
     )
     return (await db.execute(
@@ -24,5 +25,5 @@ async def transmission_state(db):
                latest_issue.c.issue_id, latest_issue.c.status, latest_issue.c.reading_timestamp.label("reading_at_open"))
         .select_from(Chiller)
         .outerjoin(latest_reading, true()).outerjoin(latest_issue, true())
-        .where(Chiller.status == "ACTIVE")
+        .where(Chiller.status == constants.ACTIVE)
     )).all()

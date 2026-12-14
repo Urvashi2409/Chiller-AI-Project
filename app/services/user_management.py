@@ -1,3 +1,4 @@
+from app.core import constants
 from app.core.exceptions import APIError
 from app.core.security import hash_password
 from app.repositories import sessions, users
@@ -6,7 +7,7 @@ from app.repositories import sessions, users
 async def get_user(db, user_id, *, lock=False):
     user = await users.by_id(db, user_id, lock=lock)
     if user is None:
-        raise APIError(404, "USER_NOT_FOUND", "The requested user does not exist.")
+        raise APIError(404, constants.ERROR_USER_NOT_FOUND, "The requested user does not exist.")
     return user
 
 
@@ -26,7 +27,7 @@ async def update_user(db, user_id, payload):
     if any(value is None for value in values.values()) or (
         "password" in payload.model_fields_set and payload.password is None
     ):
-        raise APIError(422, "NULL_FIELD", "User fields cannot be set to null.")
+        raise APIError(422, constants.ERROR_NULL_FIELD, "User fields cannot be set to null.")
     if "email" in values:
         values["email"] = values["email"].casefold()
     if payload.password is not None:
@@ -34,7 +35,7 @@ async def update_user(db, user_id, payload):
     user = await get_user(db, user_id, lock=True)
     for field, value in values.items():
         setattr(user, field, value)
-    if values.get("status") == "INACTIVE" or "password_hash" in values:
+    if values.get("status") == constants.INACTIVE or "password_hash" in values:
         await sessions.revoke(db, user_id=user_id)
     await db.commit()
     await db.refresh(user)

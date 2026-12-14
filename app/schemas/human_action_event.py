@@ -1,8 +1,8 @@
-from typing import Literal
 from uuid import UUID
 
 from pydantic import Field, JsonValue
 
+from app.core import constants
 from app.schemas.common import EventTime, Input, ShortText
 
 
@@ -11,7 +11,7 @@ class HumanActionRequest(Input):
     timestamp: EventTime
     action_id: UUID
     performed_by: UUID | None = None
-    action_type: Literal["MAINTENANCE", "INSPECTION", "CLEANING", "REPAIR", "MANUAL_INTERVENTION"]
+    action_type: constants.HumanActionType
     component: ShortText | None = None
     status: ShortText
     reason: ShortText | None = None
@@ -19,5 +19,5 @@ class HumanActionRequest(Input):
     old_value: JsonValue = None
     new_value: JsonValue = None
     attachments: list[JsonValue] | None = None
-    source: ShortText = "PORTAL"
+    source: ShortText = constants.PORTAL_SOURCE
     metadata: dict[str, JsonValue] | None = None

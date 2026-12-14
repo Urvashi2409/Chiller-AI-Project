@@ -1,6 +1,6 @@
 from sqlalchemy import select
 
-from app.models.user import User
+from app.models.regular.user import User
 
 
 async def by_email(db, email):

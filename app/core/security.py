@@ -7,14 +7,14 @@ from concurrent.futures import ThreadPoolExecutor
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
 
+from app.core import constants
 from app.core.config import settings
 from app.core.exceptions import APIError
 
-COOKIE = "chiller_session"
 _hasher = PasswordHasher()
-_pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="argon2")
-_slots = asyncio.Semaphore(4)
-_dummy_hash = _hasher.hash(secrets.token_urlsafe(32))
+_pool = ThreadPoolExecutor(max_workers=constants.PASSWORD_WORKERS, thread_name_prefix="argon2")
+_slots = asyncio.Semaphore(constants.PASSWORD_WORKERS)
+_dummy_hash = _hasher.hash(secrets.token_urlsafe(constants.SESSION_TOKEN_BYTES))
 
 
 async def run_password_operation(operation, *args):
@@ -46,10 +46,10 @@ def token_hash(token: str) -> str:
 
 
 def csrf_token(token: str) -> str:
-    return hmac.new(token.encode(), b"chiller-csrf-v1", hashlib.sha256).hexdigest()
+    return hmac.new(token.encode(), constants.CSRF_CONTEXT, hashlib.sha256).hexdigest()
 
 
 def validate_origin(origin: str | None):
     allowed = {value.strip() for value in settings.allowed_origins.split(",") if value.strip()}
     if origin not in allowed:
-        raise APIError(403, "INVALID_ORIGIN", "The request origin is not allowed.")
+        raise APIError(403, constants.ERROR_INVALID_ORIGIN, "The request origin is not allowed.")

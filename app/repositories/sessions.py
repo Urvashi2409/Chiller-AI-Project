@@ -1,8 +1,9 @@
 from sqlalchemy import delete, select, update
 
+from app.core import constants
 from app.core.database import utcnow
-from app.models.user import User
-from app.models.user_session import UserSession
+from app.models.regular.user import User
+from app.models.regular.user_session import UserSession
 
 
 def add_session(db, **values):
@@ -15,7 +16,7 @@ async def active_user(db, digest):
             UserSession.token_hash == digest,
             UserSession.expires_at > utcnow(),
             UserSession.revoked_at.is_(None),
-            User.status == "ACTIVE",
+            User.status == constants.ACTIVE,
         )
     )
 

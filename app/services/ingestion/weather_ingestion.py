@@ -5,6 +5,7 @@ from uuid import NAMESPACE_URL, uuid5
 
 import httpx
 
+from app.core import constants
 from app.core.config import settings
 from app.core.database import try_job_lock, utcnow
 from app.integrations import open_meteo
@@ -13,7 +14,6 @@ from app.schemas.weather_reading import WeatherRefreshResponse
 from app.services.data_quality import quality_issue
 
 logger = logging.getLogger(__name__)
-WEATHER_LOCK = 71001
 
 
 async def collect(client, semaphore, site, source, now):
@@ -28,7 +28,7 @@ async def collect(client, semaphore, site, source, now):
 
 
 async def refresh_weather(db, client):
-    if not await try_job_lock(db, WEATHER_LOCK):
+    if not await try_job_lock(db, constants.WEATHER_LOCK):
         await db.rollback()
         return WeatherRefreshResponse(skipped=True)
     now = utcnow()
@@ -36,22 +36,22 @@ async def refresh_weather(db, client):
     semaphore = asyncio.Semaphore(settings.weather_concurrency)
     results = await asyncio.gather(*(
         collect(client, semaphore, site, source, now)
-        for site in sites for source in (open_meteo.WEATHER, open_meteo.AIR_QUALITY)
+        for site in sites for source in (constants.OPEN_METEO_WEATHER, constants.OPEN_METEO_AIR_QUALITY)
     ))
     records, issues = [], []
     failures = 0
     for site_id, source, observation in results:
         if observation is None:
             failures += 1
-            issues.append(quality_issue(now, source, "WEATHER_FETCH_FAILED",
+            issues.append(quality_issue(now, source, constants.WEATHER_FETCH_FAILED,
                                         "The provider request failed or returned an invalid payload.", site_id=site_id))
             continue
         flags = {}
         metrics = observation.model_dump(exclude={"source", "timestamp"})
         if all(value is None for value in metrics.values()):
-            flags["WEATHER_EMPTY"] = "The provider returned no usable measurements."
+            flags[constants.WEATHER_EMPTY] = "The provider returned no usable measurements."
         if now - observation.timestamp > timedelta(minutes=settings.weather_stale_minutes):
-            flags["STALE_WEATHER"] = "The provider timestamp exceeds the configured observation age."
+            flags[constants.STALE_WEATHER] = "The provider timestamp exceeds the configured observation age."
         for code, description in flags.items():
             issue_id = uuid5(NAMESPACE_URL, f"{site_id}:{source}:{code}:{observation.timestamp.isoformat()}")
             issues.append(quality_issue(
@@ -60,7 +60,7 @@ async def refresh_weather(db, client):
             ))
         records.append(dict(
             observation.model_dump(), site_id=site_id, collected_at=now,
-            data_type="MODEL", quality_status="SUSPECT" if flags else "VALID", quality_flags=list(flags),
+            data_type=constants.MODELED_WEATHER, quality_status=constants.QUALITY_SUSPECT if flags else constants.QUALITY_VALID, quality_flags=list(flags),
         ))
     stored = await weather.store_observations(db, records)
     duplicates = len(records) - len(stored)

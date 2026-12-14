@@ -4,6 +4,7 @@ from uuid import UUID
 
 from pydantic import EmailStr, Field, SecretStr
 
+from app.core import constants
 from app.schemas.common import Input, Output, Role, ShortText, Status
 
 Password = Annotated[SecretStr, Field(min_length=12, max_length=1024)]
@@ -14,7 +15,7 @@ class UserCreate(Input):
     email: EmailStr
     password: Password
     role: Role
-    status: Status = "ACTIVE"
+    status: Status = constants.ACTIVE
 
 
 class UserUpdate(Input):

@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from starlette.exceptions import HTTPException
 
+from app.core import constants
 from app.core.database import engine
 from app.core.exceptions import APIError
 from app.core.logging import configure_logging, request_id
@@ -24,7 +25,7 @@ logger = logging.getLogger(__name__)
 async def lifespan(app):
     configure_logging()
     try:
-        async with httpx.AsyncClient(timeout=httpx.Timeout(8, connect=3)) as client:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(constants.HTTP_TIMEOUT_SECONDS, connect=constants.HTTP_CONNECT_TIMEOUT_SECONDS)) as client:
             app.state.http = client
             yield
     finally:
@@ -51,8 +52,8 @@ async def log_request(request: Request, call_next):
             response = await call_next(request)
         except Exception as exc:
             logger.error("request_failed type=%s", type(exc).__name__)
-            response = error_response(500, "INTERNAL_ERROR", "An unexpected error occurred.")
-        response.headers["X-Request-ID"] = identifier
+            response = error_response(500, constants.ERROR_INTERNAL_ERROR, "An unexpected error occurred.")
+        response.headers[constants.REQUEST_ID_HEADER] = identifier
         route = request.scope.get("route")
         logger.info("request method=%s route=%s status=%d duration_ms=%.2f", request.method,
                     getattr(route, "path", None), response.status_code, (perf_counter() - started) * 1000)
@@ -68,7 +69,7 @@ async def handle_api_error(request, exc):
 
 @app.exception_handler(RequestValidationError)
 async def handle_validation(request, exc):
-    return error_response(422, "INVALID_PAYLOAD", "One or more request fields are invalid.")
+    return error_response(422, constants.ERROR_INVALID_PAYLOAD, "One or more request fields are invalid.")
 
 
 @app.exception_handler(HTTPException)
@@ -79,17 +80,17 @@ async def handle_http_error(request, exc):
 @app.exception_handler(IntegrityError)
 async def handle_constraint(request, exc):
     logger.warning("database_constraint_error sqlstate=%s", getattr(exc.orig, "sqlstate", None))
-    return error_response(409, "DATABASE_CONFLICT", "The operation conflicts with a database constraint.")
+    return error_response(409, constants.ERROR_DATABASE_CONFLICT, "The operation conflicts with a database constraint.")
 
 
 @app.exception_handler(SQLAlchemyError)
 async def handle_database_error(request, exc):
     logger.error("database_error type=%s", type(exc).__name__)
-    return error_response(503, "DATABASE_ERROR", "The database operation could not be completed.")
+    return error_response(503, constants.ERROR_DATABASE_ERROR, "The database operation could not be completed.")
 
 
 for module in (
     auth, users, sites, chillers, chiller_readings, weather_readings, controller_events,
     human_actions, fault_verifications, health,
 ):
-    app.include_router(module.router, prefix="/api/v1")
+    app.include_router(module.router, prefix=constants.API_PREFIX)

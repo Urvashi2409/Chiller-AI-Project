@@ -28,8 +28,10 @@ Requests pass through FastAPI views, business services, and repositories to asyn
 .
 ├── app/
 │   ├── main.py
-│   ├── core/            Settings, database, dependencies, security, logging, errors
+│   ├── core/            Shared constants, settings, database, security, logging, errors
 │   ├── models/          SQLAlchemy table definitions
+│   │   ├── regular/
+│   │   └── hypertables/
 │   ├── schemas/         Pydantic contracts
 │   ├── views/           Authentication, management, health, and ingestion routers
 │   │   └── ingestion/
@@ -149,3 +151,4 @@ docker compose run --rm --no-deps --entrypoint sh api -c '
 ```
 
 Without `TEST_DATABASE_URL`, database-independent tests run and integration cases are skipped. Tests mock Open-Meteo. Run a separate load test before relying on the latency targets (p95 10 ms for session validation, 100 ms for single ingestion, 500 ms for 200-reading batches and 500 ms for login). Those are engineering targets, including concurrent portal and 200-request ingestion bursts. No cloud resources are required for local use.
+# Chiller-AI-Project

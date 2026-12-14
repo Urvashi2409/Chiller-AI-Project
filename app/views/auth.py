@@ -1,9 +1,10 @@
 from fastapi import APIRouter, Request, Response
 
+from app.core import constants
 from app.core.config import settings
 from app.core.database import DB
 from app.core.dependencies import CurrentUser, SessionCookie
-from app.core.security import COOKIE, csrf_token, validate_origin
+from app.core.security import csrf_token, validate_origin
 from app.schemas.auth import AuthResponse, LoginRequest
 from app.schemas.common import Success
 from app.schemas.user import UserResponse
@@ -23,8 +24,8 @@ async def login_user(payload: LoginRequest, request: Request, response: Response
     validate_origin(request.headers.get("origin"))
     user, token = await login(db, payload, request.client.host if request.client else "unknown")
     response.set_cookie(
-        COOKIE, token, httponly=True, secure=settings.cookie_secure,
-        samesite="lax", path="/", max_age=settings.session_expiry_hours * 3600,
+        constants.SESSION_COOKIE, token, httponly=True, secure=settings.cookie_secure,
+        samesite=constants.COOKIE_SAMESITE, path=constants.COOKIE_PATH, max_age=settings.session_expiry_hours * 3600,
     )
     response.headers["Cache-Control"] = "no-store"
     return auth_response(user, token)
@@ -41,5 +42,5 @@ async def me(user: CurrentUser, response: Response, token: SessionCookie = None)
 async def logout_user(user: CurrentUser, db: DB, response: Response, token: SessionCookie = None):
     """Revoke the current session."""
     await logout(db, token)
-    response.delete_cookie(COOKIE, path="/", secure=settings.cookie_secure, httponly=True, samesite="lax")
+    response.delete_cookie(constants.SESSION_COOKIE, path=constants.COOKIE_PATH, secure=settings.cookie_secure, httponly=True, samesite=constants.COOKIE_SAMESITE)
     return Success()

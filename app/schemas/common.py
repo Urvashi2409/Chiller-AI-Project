@@ -5,13 +5,14 @@ from uuid import UUID
 from fastapi import Query
 from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict, StringConstraints
 
+from app.core import constants
 from app.core.database import utcnow
 from app.core.config import settings
 
-Status = Literal["ACTIVE", "INACTIVE"]
-Role = Literal["ADMIN", "TECHNICIAN", "VIEWER"]
+Status = constants.AssetStatus
+Role = constants.UserRole
 ShortText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=255)]
-Limit = Annotated[int, Query(ge=1, le=200)]
+Limit = Annotated[int, Query(ge=1, le=constants.MAX_PAGE_SIZE)]
 Offset = Annotated[int, Query(ge=0)]
 
 

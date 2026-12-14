@@ -1,13 +1,14 @@
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 
-from app.models.site import Site
-from app.models.weather_reading import WeatherReading
+from app.core import constants
+from app.models.regular.site import Site
+from app.models.hypertables.weather_reading import WeatherReading
 
 
 async def active_sites(db):
     return (await db.execute(
-        select(Site.site_id, Site.latitude, Site.longitude).where(Site.status == "ACTIVE")
+        select(Site.site_id, Site.latitude, Site.longitude).where(Site.status == constants.ACTIVE)
     )).all()
 
 

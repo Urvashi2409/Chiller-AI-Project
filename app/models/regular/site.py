@@ -3,6 +3,7 @@ from uuid import UUID, uuid4
 from sqlalchemy import CheckConstraint, Float, String, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.core import constants
 from app.core.database import AuditColumns, Base
 
 
@@ -19,4 +20,4 @@ class Site(AuditColumns, Base):
     latitude: Mapped[float] = mapped_column(Float)
     longitude: Mapped[float] = mapped_column(Float)
     timezone: Mapped[str] = mapped_column(String(255))
-    status: Mapped[str] = mapped_column(String(255), server_default="ACTIVE")
+    status: Mapped[str] = mapped_column(String(255), server_default=constants.ACTIVE)

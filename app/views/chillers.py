@@ -2,6 +2,7 @@ from uuid import UUID
 
 from fastapi import APIRouter
 
+from app.core import constants
 from app.core.database import DB
 from app.core.dependencies import Admin, CurrentUser
 from app.repositories.chillers import list_chillers
@@ -18,7 +19,7 @@ async def create(payload: ChillerCreate, admin: Admin, db: DB):
 
 
 @router.get("", response_model=list[ChillerResponse])
-async def list_all(user: CurrentUser, db: DB, limit: Limit = 50, offset: Offset = 0):
+async def list_all(user: CurrentUser, db: DB, limit: Limit = constants.DEFAULT_PAGE_SIZE, offset: Offset = 0):
     return await list_chillers(db, limit, offset)
 
 

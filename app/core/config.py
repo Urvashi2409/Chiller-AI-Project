@@ -1,6 +1,9 @@
 from typing import Literal
+
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from app.core import constants
 
 
 class Settings(BaseSettings):
@@ -13,7 +16,7 @@ class Settings(BaseSettings):
     ingestion_secret: SecretStr = SecretStr("")
     db_pool_size: int = Field(10, gt=0)
     db_max_overflow: int = Field(5, ge=0)
-    batch_limit: int = Field(500, ge=1, le=500)
+    batch_limit: int = Field(constants.MAX_BATCH_SIZE, ge=1, le=constants.MAX_BATCH_SIZE)
     weather_interval_minutes: int = Field(15, gt=0)
     weather_stale_minutes: int = Field(90, gt=0)
     weather_concurrency: int = Field(4, gt=0)

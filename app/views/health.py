@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.core import constants
 from app.core.database import DB
 from app.core.exceptions import APIError
 from app.repositories.health import check_database
@@ -21,5 +22,5 @@ async def ready(db: DB):
     try:
         await check_database(db)
     except (SQLAlchemyError, OSError) as exc:
-        raise APIError(503, "DATABASE_UNAVAILABLE", "The database is unavailable.") from exc
+        raise APIError(503, constants.ERROR_DATABASE_UNAVAILABLE, "The database is unavailable.") from exc
     return Success()

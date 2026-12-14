@@ -6,6 +6,7 @@ from sqlalchemy import CheckConstraint, Date, Float, ForeignKey, Integer, String
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.core import constants
 from app.core.database import AuditColumns, Base
 
 
@@ -31,7 +32,7 @@ class Chiller(AuditColumns, Base):
     controller_model: Mapped[str | None] = mapped_column(String(255))
     firmware_version: Mapped[str | None] = mapped_column(String(255))
     operating_limits: Mapped[JsonValue] = mapped_column(JSONB(none_as_null=True), nullable=False, server_default="{}")
-    expected_interval_seconds: Mapped[int] = mapped_column(Integer, server_default="600")
+    expected_interval_seconds: Mapped[int] = mapped_column(Integer, server_default=str(constants.DEFAULT_READING_INTERVAL_SECONDS))
     configuration_version: Mapped[int] = mapped_column(Integer, server_default="1")
     installation_date: Mapped[date | None] = mapped_column(Date)
-    status: Mapped[str] = mapped_column(String(255), server_default="ACTIVE")
+    status: Mapped[str] = mapped_column(String(255), server_default=constants.ACTIVE)

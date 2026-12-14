@@ -3,6 +3,7 @@ from uuid import UUID
 
 from pydantic import Field, JsonValue
 
+from app.core import constants
 from app.schemas.common import Input, Output, ShortText, Status
 
 
@@ -34,8 +35,8 @@ class ChillerCreate(ChillerUpdate):
     manufacturer: ShortText
     model: ShortText
     operating_limits: dict[str, JsonValue] = Field(default_factory=dict)
-    expected_interval_seconds: int = Field(600, gt=0, le=2147483647)
-    status: Status = "ACTIVE"
+    expected_interval_seconds: int = Field(constants.DEFAULT_READING_INTERVAL_SECONDS, gt=0, le=2147483647)
+    status: Status = constants.ACTIVE
     reason: None = Field(None, exclude=True)
 
 

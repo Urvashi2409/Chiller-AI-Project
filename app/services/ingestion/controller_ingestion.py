@@ -1,7 +1,7 @@
 import json
 from uuid import NAMESPACE_URL, uuid5
 
-from app.models.controller_event import ControllerEvent
+from app.models.hypertables.controller_event import ControllerEvent
 from app.repositories.events import store_event
 from app.schemas.common import EventResponse
 from app.services.configuration import get_chiller

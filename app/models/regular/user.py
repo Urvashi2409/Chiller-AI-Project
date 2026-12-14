@@ -3,6 +3,7 @@ from uuid import UUID, uuid4
 from sqlalchemy import CheckConstraint, String, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.core import constants
 from app.core.database import AuditColumns, Base
 
 
@@ -18,4 +19,4 @@ class User(AuditColumns, Base):
     email: Mapped[str] = mapped_column(String(255), unique=True)
     password_hash: Mapped[str] = mapped_column(Text)
     role: Mapped[str] = mapped_column(String(255))
-    status: Mapped[str] = mapped_column(String(255), server_default="ACTIVE")
+    status: Mapped[str] = mapped_column(String(255), server_default=constants.ACTIVE)

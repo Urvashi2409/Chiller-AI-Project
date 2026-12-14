@@ -4,6 +4,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import Field, field_validator
 
+from app.core import constants
 from app.schemas.common import Input, Output, ShortText, Status
 
 
@@ -32,7 +33,7 @@ class SiteCreate(SiteUpdate):
     latitude: float = Field(ge=-90, le=90)
     longitude: float = Field(ge=-180, le=180)
     timezone: ShortText
-    status: Status = "ACTIVE"
+    status: Status = constants.ACTIVE
 
 
 class SiteResponse(SiteCreate, Output):

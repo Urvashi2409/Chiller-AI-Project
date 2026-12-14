@@ -1,9 +1,9 @@
 from datetime import datetime
-from typing import Literal
 from uuid import UUID
 
 from pydantic import Field, JsonValue, StrictBool, StrictFloat
 
+from app.core import constants
 from app.schemas.common import EventTime, Input, ShortText, Success
 
 
@@ -48,13 +48,13 @@ class ChillerReadingRequest(Input):
 
 
 class BatchRequest(Input):
-    readings: list[ChillerReadingRequest] = Field(min_length=1, max_length=500)
+    readings: list[ChillerReadingRequest] = Field(min_length=1, max_length=constants.MAX_BATCH_SIZE)
 
 
 class ChillerReadingResponse(Success):
     chiller_id: UUID
     timestamp: datetime
-    quality_status: Literal["VALID", "PARTIAL", "SUSPECT"]
+    quality_status: constants.ReadingQuality
     duplicate: bool
 
 

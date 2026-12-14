@@ -1,12 +1,12 @@
-from typing import Literal
 
 from pydantic import BaseModel
 
+from app.core import constants
 from app.schemas.common import EventTime, Input
 
 
 class Observation(Input):
-    source: Literal["OPEN_METEO_WEATHER", "OPEN_METEO_AIR_QUALITY"]
+    source: constants.WeatherSource
     timestamp: EventTime
     temperature: float | None = None
     relative_humidity: float | None = None

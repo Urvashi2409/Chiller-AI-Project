@@ -1,7 +1,7 @@
 from sqlalchemy import select, tuple_
 from sqlalchemy.dialects.postgresql import insert
 
-from app.models.chiller_reading import ChillerReading
+from app.models.hypertables.chiller_reading import ChillerReading
 
 
 async def store_readings(db, values):
